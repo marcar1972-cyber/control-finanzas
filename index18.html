@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ControlFinanzas CLP</title>
+<style>
+  :root {
+    --brand: #1D4ED8;
+    --brand-dark: #1E3A8A;
+    --brand-soft: #EFF6FF;
+    --mach: #6200EA;
+    --mach-soft: #F3EEFF;
+    --bg: #F3F5F9;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --text-2: #475569;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --green: #059669;
+    --green-soft: #ECFDF5;
+    --red: #DC2626;
+    --red-soft: #FEF2F2;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+    --radius: 18px;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 94px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Encabezado */
+  .topbar {
+    background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+    color: #fff;
+    padding: 18px 16px 22px;
+    border-radius: 0 0 26px 26px;
+    box-shadow: 0 8px 24px rgba(30, 58, 138, 0.22);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .brand span {
+    font-weight: 500;
+    opacity: 0.88;
+    font-size: 12px;
+    margin-left: 4px;
+  }
+  .pills-wrap {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .pill {
+    background: rgba(255,255,255,0.18);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+  }
+  .hero-amount { margin-top: 12px; }
+  .hero-label { font-size: 11.5px; opacity: 0.9; font-weight: 600; }
+  .hero-val { font-size: 32px; font-weight: 800; letter-spacing: -0.8px; margin-top: 2px; }
+  .hero-sub { font-size: 11.5px; opacity: 0.85; margin-top: 3px; }
+
+  /* Contenedor y pestañas */
+  .container { max-width: 540px; margin: 0 auto; padding: 14px 14px 20px; }
+  .tab-panel { display: none; animation: fade .18s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Carrusel resumen inicio */
+  .cards-row {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 10px;
+  }
+  .cards-row::-webkit-scrollbar { display: none; }
+  .slider-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: -2px 0 12px;
+  }
+  .slider-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    border: none;
+    background: #CBD5E1;
+    cursor: pointer;
+    padding: 0;
+    transition: width .18s ease, background .18s ease;
+  }
+  .slider-dot.active {
+    width: 20px;
+    background: var(--brand);
+  }
+  .mini-card {
+    min-width: 100%;
+    scroll-snap-align: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mini-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .mini-card-title { font-size: 13px; font-weight: 800; color: var(--text); }
+  .mini-card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .mini-card-val { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
+
+  /* Tarjetas */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-box {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+  }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .stat-val { font-size: 16.5px; font-weight: 800; margin-top: 4px; color: var(--text); }
+  .stat-val.green { color: var(--green); }
+  .stat-val.brand { color: var(--brand); }
+  .stat-val.purple { color: var(--mach); }
+  .stat-val.red { color: var(--red); }
+
+  /* Botones */
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform .08s, opacity .15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-purple { background: var(--mach); color: #fff; }
+  .btn-soft { background: var(--brand-soft); color: var(--brand); }
+  .btn-ghost { background: #F1F5F9; color: var(--text); }
+  .btn-danger { background: var(--red-soft); color: var(--red); }
+  .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+  .btn-block { width: 100%; }
+
+  /* Banner 24/7 */
+  .banner-247 {
+    background: linear-gradient(135deg, #065F46 0%, #059669 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.2);
+  }
+  .banner-247 h3 { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+  .banner-247 p { font-size: 11.5px; opacity: 0.9; }
+
+  /* Formularios y filtros */
+  .filter-box {
+    background: var(--brand-soft);
+    border: 1px solid #BFDBFE;
+    border-radius: 16px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-2);
+    margin-bottom: 4px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 11px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+
+  /* Barra de conciliación */
+  .recon-bar {
+    background: #fff;
+    border-radius: 13px;
+    padding: 11px 12px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #BFDBFE;
+    flex-wrap: wrap;
+  }
+  .recon-total { font-size: 20px; font-weight: 800; color: var(--brand); }
+  .recon-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+  /* Listas */
+  .item-list { display: flex; flex-direction: column; gap: 8px; }
+  .tx-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .tx-item.paid { background: #F0FDF9; border-color: #A7F3D0; }
+  .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tx-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    font-weight: 800;
+  }
+  .tx-item.paid .tx-icon, .tx-item.income .tx-icon {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+  .tx-info { min-width: 0; }
+  .tx-title { font-size: 13px; font-weight: 700; word-break: break-word; }
+  .tx-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .tx-right { text-align: right; flex-shrink: 0; }
+  .tx-amt { font-size: 13.5px; font-weight: 800; }
+  .tx-amt.income { color: var(--green); }
+  .tx-actions { display: flex; gap: 4px; margin-top: 5px; justify-content: flex-end; }
+
+  /* Etiquetas */
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+  .badge-paid { background: var(--green-soft); color: #047857; }
+  .badge-pending { background: var(--amber-soft); color: #B45309; }
+  .badge-brand { background: var(--brand-soft); color: var(--brand); }
+  .badge-third { background: #E0E7FF; color: #3730A3; }
+
+  /* Progreso y Súper */
+  .prog-wrap { background: var(--border); height: 10px; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+  .prog-bar { background: linear-gradient(90deg, var(--mach), var(--green)); height: 100%; width: 0%; transition: width .25s ease; }
+  .sup-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sup-row:last-child { border-bottom: none; }
+  .sup-chk { width: 20px; height: 20px; accent-color: var(--brand); flex-shrink: 0; cursor: pointer; }
+  .sup-price { width: 88px; padding: 6px 8px; font-size: 12.5px; text-align: right; font-weight: 700; flex-shrink: 0; }
+
+  /* Botón flotante + */
+  .fab {
+    position: fixed;
+    right: 18px;
+    bottom: 80px;
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+    color: #fff;
+    border: none;
+    font-size: 26px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 24px rgba(29, 78, 216, 0.35);
+    cursor: pointer;
+    z-index: 35;
+  }
+  .fab:active { transform: scale(0.95); }
+
+  /* Navegación inferior */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 4px 12px;
+    z-index: 30;
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.05);
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 12px;
+  }
+  .nav-btn .ico { font-size: 17px; line-height: 1; }
+  .nav-btn.active { color: var(--brand); background: var(--brand-soft); }
+
+  /* Modales */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(2px);
+    z-index: 60;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-bg.center { align-items: center; padding: 14px; }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 540px;
+    border-radius: 24px 24px 0 0;
+    padding: 18px 16px 24px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-bg.center .modal {
+    max-width: 400px;
+    border-radius: 20px;
+    padding: 18px;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-group { margin-bottom: 11px; }
+
+  /* Opciones grandes */
+  .choice-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 10px;
+    transition: border-color .15s, background .15s;
+  }
+  .choice-btn:active { transform: scale(0.98); }
+  .choice-btn.inc:hover { border-color: var(--green); background: var(--green-soft); }
+  .choice-btn.exp:hover { border-color: var(--red); background: var(--red-soft); }
+  .choice-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Ocultar saldos */
+  body.masked .maskable {
+    filter: blur(7px);
+    user-select: none;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0F172A;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 120;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 10px; }
+  .recon-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">ControlFinanzas<span>CLP</span></div>
+    <div class="pills-wrap">
+      <button type="button" class="pill" data-action="toggle-mask" id="btn-mask">👁 Ocultar</button>
+      <div class="pill">Corte TC día 20</div>
+    </div>
+  </div>
+  <div class="hero-amount">
+    <div class="hero-label">Total Billetera (Liquidez Real)</div>
+    <div class="hero-val maskable" id="hero-real">$0</div>
+    <div class="hero-sub maskable" id="hero-sub">Mi Cuenta + Tu parte en 24/7</div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 1. INICIO -->
+  <section id="tab-inicio" class="tab-panel active">
+    <div class="cards-row" id="home-slider">
+      <div class="mini-card" data-action="open-acc-modal">
+        <div class="mini-card-head">
+          <div>
+            <div class="mini-card-title">Total Mi Cuenta</div>
+            <div class="mini-card-sub">Débito / Cta + Efectivo · Toca para origen</div>
+          </div>
+          <span class="badge badge-brand">Ver</span>
+        </div>
+        <div class="mini-card-val maskable" id="home-acc-total">$0</div>
+      </div>
+
+      <div class="mini-card" data-action="go-tab" data-tab="tarjeta">
+        <div class="mini-card-head">
+          <div>
+            <div class="mini-card-title">Tarjeta TC MACH</div>
+            <div class="mini-card-sub">Pendiente total sin pagar</div>
+          </div>
+          <span class="badge badge-pending">TC</span>
+        </div>
+        <div class="mini-card-val maskable" style="color:var(--mach);" id="home-tc-pending">$0</div>
+      </div>
+
+      <div class="mini-card" data-action="go-tab" data-tab="inv247">
+        <div class="mini-card-head">
+          <div>
+            <div class="mini-card-title">Inversiones 24/7</div>
+            <div class="mini-card-sub">Suma automática de etiquetas</div>
+          </div>
+          <span class="badge badge-paid">24/7</span>
+        </div>
+        <div class="mini-card-val maskable" style="color:var(--green);" id="home-247-total">$0</div>
+      </div>
+    </div>
+
+    <div class="slider-dots" id="home-slider-dots">
+      <button type="button" class="slider-dot active" data-slide="0" aria-label="Total Mi Cuenta"></button>
+      <button type="button" class="slider-dot" data-slide="1" aria-label="Tarjeta TC MACH"></button>
+      <button type="button" class="slider-dot" data-slide="2" aria-label="Inversiones 24/7"></button>
+    </div>
+
+    <div class="card" style="padding:12px 14px; cursor:pointer;" data-action="go-tab" data-tab="deudas">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; font-weight:700;">⚠️ Deudas pendientes: <span class="maskable" id="home-debts">$0</span></span>
+        <span style="font-size:12px; color:var(--muted);">Ver →</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Movimientos de la Cuenta</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-soft btn-sm" id="btn-toggle-home-filter" data-action="toggle-home-filter">Filtrar</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="go-tab" data-tab="historial">Ver todos</button>
+        </div>
+      </div>
+
+      <div id="home-filter-panel" class="filter-box" style="display:none; margin-bottom:10px;">
+        <div class="grid-2">
+          <div>
+            <label for="home-f-from">Fecha desde</label>
+            <input type="date" id="home-f-from" />
+          </div>
+          <div>
+            <label for="home-f-to">Fecha hasta</label>
+            <input type="date" id="home-f-to" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:8px; margin-bottom:0;">
+          <label for="home-f-type">Tipo de movimiento</label>
+          <select id="home-f-type">
+            <option value="all">Todos (Ingresos y Gastos)</option>
+            <option value="ingreso">Solo Ingresos</option>
+            <option value="gasto_all">Todos los Gastos (TC + Otros)</option>
+            <option value="tc">Solo Gastos TC MACH</option>
+            <option value="gasto">Solo Otros Gastos</option>
+          </select>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label for="home-f-cat">Categoría</label>
+            <select id="home-f-cat">
+              <option value="all">Todas</option>
+              <option value="Ingreso">Ingreso</option>
+              <option value="Supermercado">Supermercado</option>
+              <option value="Cuentas / Hogar">Cuentas / Hogar</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Salud / Farmacia">Salud / Farmacia</option>
+              <option value="Alimentación">Alimentación</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div>
+            <label for="home-f-sort">Orden de fecha</label>
+            <select id="home-f-sort">
+              <option value="desc">Más reciente primero</option>
+              <option value="asc">Más antigua primero</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" data-action="clear-home-filter">Limpiar filtro</button>
+        </div>
+      </div>
+
+      <div class="item-list" id="home-tx-list"></div>
+      <div id="home-tx-more-wrap" style="margin-top:10px; display:none;">
+        <button type="button" class="btn btn-ghost btn-sm btn-block" id="btn-home-tx-more" data-action="toggle-home-tx-expand">Desplegar todos</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INVERSIONES 24/7 -->
+  <section id="tab-inv247" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Inversiones y Custodias 24/7</span>
+        <span class="badge badge-paid">Suma automática</span>
+      </div>
+      <div class="stat-box" style="margin-bottom:10px; background:var(--green-soft); border-color:#A7F3D0;">
+        <div class="stat-label" style="color:#047857;">Saldo Total Futuro 24/7 (todas las etiquetas)</div>
+        <div class="stat-val green maskable" style="font-size:24px;" id="inv-total">$0</div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="stat-box">
+          <div class="stat-label">Tu parte en 24/7</div>
+          <div class="stat-val green maskable" id="inv-own">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Terceros (Intocable)</div>
+          <div class="stat-val maskable" style="color:#3730A3;" id="inv-third">$0</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-green btn-sm" style="flex:1;" data-action="open-wife-modal" data-mode="add">+ Guardar</button>
+        <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" data-action="open-wife-modal" data-mode="sub">- Retirar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Etiquetas en 24/7</span>
+        <button type="button" class="btn btn-soft btn-sm" data-action="open-wife-modal" data-mode="add">+ Nueva</button>
+      </div>
+      <div class="item-list" id="ui-inv-custody-list"></div>
+    </div>
+  </section>
+
+  <!-- 3. TARJETA -->
+  <section id="tab-tarjeta" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Resumen TC MACHBANK</span>
+        <span class="badge badge-pending">Corte día 20</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="stat-box">
+          <div class="stat-label">Cupo Total</div>
+          <div class="stat-val maskable" id="tc-limit">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Disponible</div>
+          <div class="stat-val green maskable" id="tc-avail">$0</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Utilizado (Pendiente sin pagar)</div>
+        <div class="stat-val purple maskable" id="tc-used">$0</div>
+      </div>
+      <div class="prog-wrap"><div class="prog-bar" id="tc-prog"></div></div>
+    </div>
+
+    <div class="filter-box">
+      <div style="font-size:13px; font-weight:800; color:var(--brand); margin-bottom:8px;">
+        Filtro de Rango y Conciliación (MACHBANK)
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="tc-from">Fecha desde</label>
+          <input type="date" id="tc-from" />
+        </div>
+        <div>
+          <label for="tc-to">Fecha hasta</label>
+          <input type="date" id="tc-to" />
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <button type="button" class="btn btn-soft btn-sm" style="flex:1;" data-action="set-tc-range" data-from="2026-12-01" data-to="2026-12-20">Ciclo Dic (1–20)</button>
+        <button type="button" class="btn btn-soft btn-sm" style="flex:1;" data-action="set-tc-range" data-from="2026-12-21" data-to="2027-01-20">Ciclo Ene (21–20)</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="clear-tc-range">Todo</button>
+      </div>
+      <div class="recon-bar">
+        <div>
+          <div class="recon-sub" id="tc-recon-count">0 pendiente(s)</div>
+          <div class="recon-total maskable" id="tc-recon-total">$0</div>
+        </div>
+        <button type="button" class="btn btn-green btn-sm" id="btn-pay-tc-range" data-action="pay-range">
+          ✓ Marcar rango pagado
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Movimientos TC MACH</span>
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-tx-choice">+ Compra TC</button>
+      </div>
+      <div class="item-list" id="tc-list"></div>
+    </div>
+  </section>
+
+  <!-- 4. DEUDAS -->
+  <section id="tab-deudas" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Deudas Pendientes</span>
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-debt-modal">+ Nueva</button>
+      </div>
+      <div class="item-list" id="debt-list"></div>
+    </div>
+  </section>
+
+  <!-- 5. SÚPER -->
+  <section id="tab-super" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Meta Cashback MACHBANK ($100.000)</span>
+        <span class="badge badge-brand">-$10.000</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+        <span>Total carro: <span class="maskable" id="sup-total">$0</span></span>
+        <span style="color:var(--green);">Neto: <span class="maskable" id="sup-net">$0</span></span>
+      </div>
+      <div class="prog-wrap"><div class="prog-bar" id="sup-prog"></div></div>
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:10px;" id="sup-status"></div>
+      <button type="button" class="btn btn-primary btn-sm btn-block" data-action="register-super-tc">
+        Registrar carro como gasto en TC MACH
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Catálogo Editable</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-ghost btn-sm" data-action="restore-super-base">↺ Lista base</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="open-sup-modal">+ Producto</button>
+        </div>
+      </div>
+      <div id="sup-list"></div>
+    </div>
+  </section>
+
+  <!-- 6. HISTORIAL -->
+  <section id="tab-historial" class="tab-panel">
+    <div class="filter-box">
+      <div style="font-size:13px; font-weight:800; color:var(--brand); margin-bottom:8px;">
+        Filtro por Rango (Todos los Movimientos)
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="hist-from">Fecha desde</label>
+          <input type="date" id="hist-from" />
+        </div>
+        <div>
+          <label for="hist-to">Fecha hasta</label>
+          <input type="date" id="hist-to" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:8px; margin-bottom:0;">
+        <label for="hist-type">Tipo de movimiento</label>
+        <select id="hist-type">
+          <option value="all">Todos (Ingresos y Gastos)</option>
+          <option value="ingreso">Solo Ingresos</option>
+          <option value="gasto_all">Todos los Gastos (TC + Débito)</option>
+          <option value="tc">Gastos con Tarjeta (TC MACH)</option>
+          <option value="gasto">Gastos con Débito / Otros</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:12px; color:var(--muted);" id="hist-summary">0 movimiento(s)</span>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="clear-hist-range">Limpiar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Historial Cronológico</span>
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-tx-choice">+ Nuevo</button>
+      </div>
+      <div class="item-list" id="hist-list"></div>
+    </div>
+  </section>
+
+  <!-- 7. AJUSTES -->
+  <section id="tab-ajustes" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Tarjeta de Crédito MACHBANK</div>
+      <form id="form-tc-limit" action="javascript:void(0)">
+        <div class="form-group">
+          <label for="set-tc-limit">Cupo Total TC MACH (CLP)</label>
+          <input type="number" id="set-tc-limit" min="0" required placeholder="850000" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm btn-block">Guardar cupo</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Respaldo y Datos</div>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px; line-height:1.5;">
+        Todos tus datos se guardan localmente en este navegador (<b>localStorage</b>). Antes de cambiar de dispositivo o limpiar el navegador, descarga un respaldo en <b>.json</b>.
+      </p>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-soft btn-sm" data-action="export-json">Exportar .json</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="trigger-import">Importar .json</button>
+      </div>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
+      <button type="button" class="btn btn-danger btn-block" data-action="reset-data">Restaurar datos iniciales</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Botón flotante + -->
+<button type="button" class="fab" data-action="open-tx-choice" title="Nuevo movimiento">+</button>
+
+<!-- Navegación Inferior -->
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="inicio"><span class="ico">🏠</span>Inicio</button>
+  <button type="button" class="nav-btn" data-tab="inv247"><span class="ico">📈</span>24/7</button>
+  <button type="button" class="nav-btn" data-tab="tarjeta"><span class="ico">💳</span>Tarjeta</button>
+  <button type="button" class="nav-btn" data-tab="deudas"><span class="ico">📋</span>Deudas</button>
+  <button type="button" class="nav-btn" data-tab="super"><span class="ico">🛒</span>Súper</button>
+  <button type="button" class="nav-btn" data-tab="historial"><span class="ico">🕒</span>Historial</button>
+  <button type="button" class="nav-btn" data-tab="ajustes"><span class="ico">⚙️</span>Ajustes</button>
+</nav>
+
+<!-- MODAL: ELEGIR TIPO DE MOVIMIENTO -->
+<div class="modal-bg center" id="modal-tx-choice">
+  <div class="modal">
+    <div class="modal-title">
+      <span>¿Qué movimiento deseas registrar?</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <button type="button" class="choice-btn inc" data-action="open-tx-form" data-kind="ingreso">
+      <div class="choice-ico" style="background:var(--green-soft); color:var(--green);">↓</div>
+      <div>
+        <div style="font-size:14.5px; font-weight:800;">Ingreso de dinero</div>
+        <div style="font-size:11.5px; color:var(--muted);">Sueldo, remanente, aguinaldo, ganancia 24/7 u otros</div>
+      </div>
+    </button>
+    <button type="button" class="choice-btn exp" data-action="open-tx-form" data-kind="gasto">
+      <div class="choice-ico" style="background:var(--red-soft); color:var(--red);">↑</div>
+      <div>
+        <div style="font-size:14.5px; font-weight:800;">Gasto</div>
+        <div style="font-size:11.5px; color:var(--muted);">Compra con TC MACHBANK u otro gasto de tu cuenta</div>
+      </div>
+    </button>
+  </div>
+</div>
+
+<!-- MODAL: AGREGAR / EDITAR MOVIMIENTO -->
+<div class="modal-bg" id="modal-tx">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="tx-modal-title">Nuevo Movimiento</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <form id="form-tx" action="javascript:void(0)">
+      <input type="hidden" id="tx-id" />
+      <input type="hidden" id="tx-mode" value="gasto" />
+      <div class="form-group">
+        <label for="tx-title">Descripción / Comercio</label>
+        <input type="text" id="tx-title" required placeholder="Ej: Remanente sueldo / Lider" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="tx-amount">Monto (CLP)</label>
+          <input type="number" id="tx-amount" required min="1" placeholder="10000" />
+        </div>
+        <div class="form-group">
+          <label for="tx-date">Fecha</label>
+          <input type="date" id="tx-date" required />
+        </div>
+      </div>
+
+      <!-- Solo si es INGRESO -->
+      <div class="form-group" id="tx-origin-wrap" style="display:none;">
+        <label for="tx-origin">Origen del ingreso</label>
+        <select id="tx-origin">
+          <option value="Sueldo / Remanente">Sueldo / Remanente</option>
+          <option value="Aguinaldo">Aguinaldo</option>
+          <option value="Ganancia 24/7">Ganancia 24/7</option>
+          <option value="Otros">Otros</option>
+        </select>
+      </div>
+
+      <!-- Solo si es GASTO -->
+      <div id="tx-expense-wrap">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="tx-type">Tipo de gasto</label>
+            <select id="tx-type">
+              <option value="tc">Gasto TC MACHBANK</option>
+              <option value="gasto">Otro Gasto</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tx-paid">Estado</label>
+            <select id="tx-paid">
+              <option value="false">Pendiente</option>
+              <option value="true">Pagado / Conciliado</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="tx-cat">Categoría</label>
+          <select id="tx-cat">
+            <option value="Supermercado">Supermercado</option>
+            <option value="Cuentas / Hogar">Cuentas / Hogar</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Salud / Farmacia">Salud / Farmacia</option>
+            <option value="Alimentación">Alimentación</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" style="flex:2;">Guardar movimiento</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: MI CUENTA Y ORIGEN DE INGRESOS -->
+<div class="modal-bg" id="modal-acc">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Mi Cuenta y Origen de Ingresos</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div class="stat-box">
+        <div class="stat-label">Débito / Cta (disponible)</div>
+        <div class="stat-val brand maskable" id="acc-debit">$0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label" style="display:flex; justify-content:space-between; align-items:center;">
+          Efectivo
+          <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 6px; font-size:11px;" data-action="edit-cash">✎</button>
+        </div>
+        <div class="stat-val maskable" id="acc-cash">$0</div>
+      </div>
+    </div>
+
+    <div style="font-size:12.5px; font-weight:800; margin:12px 0 6px;">Origen de tus Ingresos (acumulado bruto)</div>
+    <div class="grid-2">
+      <div class="stat-box">
+        <div class="stat-label">Sueldo / Remanente</div>
+        <div class="stat-val green maskable" id="orig-sueldo">$0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Aguinaldo</div>
+        <div class="stat-val green maskable" id="orig-aguinaldo">$0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Ganancia 24/7</div>
+        <div class="stat-val brand maskable" id="orig-247">$0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Otros</div>
+        <div class="stat-val maskable" id="orig-otros">$0</div>
+      </div>
+    </div>
+
+    <div class="recon-line">
+      <span style="color:var(--text-2); font-weight:600;">Total ingresos brutos</span>
+      <span class="maskable" style="font-weight:800; color:var(--green);" id="acc-sum-in">$0</span>
+    </div>
+    <div class="recon-line">
+      <span style="color:var(--text-2); font-weight:600;">Menos gastos / TC pagados</span>
+      <span class="maskable" style="font-weight:800; color:var(--red);" id="acc-sum-out">-$0</span>
+    </div>
+    <div class="recon-line" style="background:var(--brand-soft); border-color:#BFDBFE;">
+      <span style="font-weight:800; color:var(--brand);">Saldo Débito / Cta</span>
+      <span class="maskable" style="font-weight:800; color:var(--brand);" id="acc-sum-net">$0</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDITAR EFECTIVO -->
+<div class="modal-bg center" id="modal-cash">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Editar Efectivo</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <form id="form-cash" action="javascript:void(0)">
+      <div class="form-group">
+        <label for="cash-input">Monto en efectivo (CLP)</label>
+        <input type="number" id="cash-input" min="0" required />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: GUARDAR / RETIRAR / EDITAR ETIQUETA 24/7 -->
+<div class="modal-bg" id="modal-wife">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="wife-modal-title">Etiqueta 24/7</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <p id="wife-account-hint" style="display:none; font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.45;">
+      Se descontará de <b>Débito / Cta</b> (<b id="wife-avail">$0</b>) y quedará asignado a la etiqueta elegida en 24/7.
+    </p>
+    <form id="form-wife" action="javascript:void(0)">
+      <input type="hidden" id="wife-mode" value="add" />
+      <input type="hidden" id="wife-edit-id" value="" />
+      <div class="form-group" id="wife-select-wrap">
+        <label for="wife-select">Etiqueta</label>
+        <select id="wife-select"></select>
+      </div>
+      <div id="wife-new-wrap">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="wife-new-name">Nombre de la etiqueta</label>
+            <input type="text" id="wife-new-name" placeholder="Ej: Mis Ahorros" />
+          </div>
+          <div class="form-group">
+            <label for="wife-new-owner">Pertenece a</label>
+            <select id="wife-new-owner">
+              <option value="own">Propio (Mío)</option>
+              <option value="third">Tercero (Intocable)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="wife-amount" id="wife-amount-label">Monto (CLP)</label>
+          <input type="number" id="wife-amount" min="0" required placeholder="50000" />
+        </div>
+        <div class="form-group">
+          <label for="wife-date">Fecha</label>
+          <input type="date" id="wife-date" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="wife-note">Nota (opcional)</label>
+        <input type="text" id="wife-note" placeholder="Ej: Ahorro vacaciones" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" style="flex:2;">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: MOVER ENTRE ETIQUETAS 24/7 -->
+<div class="modal-bg center" id="modal-transfer">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Mover en 24/7</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <form id="form-transfer" action="javascript:void(0)">
+      <div class="form-group">
+        <label for="tr-from">Desde</label>
+        <select id="tr-from"></select>
+      </div>
+      <div class="form-group">
+        <label for="tr-to">Hacia</label>
+        <select id="tr-to"></select>
+      </div>
+      <div id="tr-new-wrap" style="display:none;">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="tr-new-name">Nombre nueva etiqueta</label>
+            <input type="text" id="tr-new-name" placeholder="Ej: Vacaciones" />
+          </div>
+          <div class="form-group">
+            <label for="tr-new-owner">Pertenece a</label>
+            <select id="tr-new-owner">
+              <option value="own">Propio</option>
+              <option value="third">Tercero</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="tr-amount">Monto (CLP)</label>
+          <input type="number" id="tr-amount" min="1" required />
+        </div>
+        <div class="form-group">
+          <label for="tr-date">Fecha</label>
+          <input type="date" id="tr-date" required />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" style="flex:2;">Mover</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: VER APORTES DE UNA ETIQUETA 24/7 -->
+<div class="modal-bg" id="modal-custody-entries">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="ce-modal-title">Aportes en 24/7</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-custody-entries">✕</button>
+    </div>
+    <div class="stat-box" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div class="stat-label">Total acumulado (suma de aportes)</div>
+        <div class="stat-val green maskable" id="ce-total">$0</div>
+      </div>
+      <button type="button" class="btn btn-green btn-sm" data-action="ce-new-entry">+ Aporte</button>
+    </div>
+    <div class="item-list" id="ce-list"></div>
+  </div>
+</div>
+
+<!-- MODAL: AGREGAR / EDITAR APORTE INDIVIDUAL 24/7 -->
+<div class="modal-bg center" id="modal-entry-edit">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="ee-modal-title">Editar aporte</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-entry-edit">✕</button>
+    </div>
+    <form id="form-entry-edit" action="javascript:void(0)">
+      <input type="hidden" id="ee-custody-id" />
+      <input type="hidden" id="ee-entry-id" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="ee-kind">Tipo</label>
+          <select id="ee-kind">
+            <option value="add">+ Aporte / Depósito</option>
+            <option value="sub">- Retiro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ee-amount">Monto (CLP)</label>
+          <input type="number" id="ee-amount" min="1" required placeholder="50000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="ee-date">Fecha del aporte</label>
+        <input type="date" id="ee-date" required />
+      </div>
+      <div class="form-group">
+        <label for="ee-note">Nota (opcional)</label>
+        <input type="text" id="ee-note" placeholder="Ej: Depósito quincena" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" data-action="close-entry-edit">Cancelar</button>
+        <button type="submit" class="btn btn-primary" style="flex:2;">Guardar aporte</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NUEVA DEUDA -->
+<div class="modal-bg" id="modal-debt">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Nueva Deuda</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <form id="form-debt" action="javascript:void(0)">
+      <div class="form-group">
+        <label for="debt-title">Detalle</label>
+        <input type="text" id="debt-title" required placeholder="Ej: Chiki - Cuota" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="debt-amount">Monto (CLP)</label>
+          <input type="number" id="debt-amount" required min="1" />
+        </div>
+        <div class="form-group">
+          <label for="debt-date">Fecha</label>
+          <input type="date" id="debt-date" required />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" style="flex:2;">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NUEVO PRODUCTO SÚPER -->
+<div class="modal-bg center" id="modal-super">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Agregar Producto</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <form id="form-super" action="javascript:void(0)">
+      <div class="form-group">
+        <label for="sup-name">Nombre del producto</label>
+        <input type="text" id="sup-name" required placeholder="Ej: Arroz 1 kg" />
+      </div>
+      <div class="form-group">
+        <label for="sup-price-input">Precio aproximado (CLP)</label>
+        <input type="number" id="sup-price-input" required min="1" placeholder="2500" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" style="flex:2;">Agregar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRMACIÓN -->
+<div class="modal-bg center" id="modal-confirm">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="cf-title">Confirmar</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <p id="cf-msg" style="font-size:13px; color:var(--text-2); margin-bottom:14px; line-height:1.45;"></p>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-ghost" style="flex:1;" data-action="close-modal">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="cf-ok" style="flex:1;">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const STORAGE_KEY = 'controlfinanzas_clp_v11';
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+
+  const SUPER_BASE = [
+    { id: 's1', name: 'Detergente Drive Matic grande', price: 13500, checked: true },
+    { id: 's2', name: 'Soft grande', price: 8000, checked: true },
+    { id: 's3', name: 'Papel higiénico (16–24 rollos)', price: 9900, checked: true },
+    { id: 's4', name: 'Toalla Nova mega rollo 26m (2–3 packs)', price: 7500, checked: true },
+    { id: 's5', name: 'Queso laminado', price: 7500, checked: true },
+    { id: 's6', name: 'Jamón', price: 3500, checked: true },
+    { id: 's7', name: 'Pollo / Carne', price: 18000, checked: true },
+    { id: 's8', name: 'Leche y Yogurt', price: 12000, checked: true },
+    { id: 's9', name: 'Huevos (30 un.)', price: 7200, checked: true },
+    { id: 's10', name: 'Frutas y verduras', price: 14000, checked: true },
+    { id: 's11', name: 'Aceite / Café / Abarrotes', price: 11000, checked: true },
+    { id: 's12', name: 'Hamburguesas (opcional)', price: 7000, checked: false }
+  ];
+
+  const DEFAULT_STATE = {
+    cash: 0,
+    tcLimit: 0,
+    txs: [],
+    custodyFunds: [],
+    debts: [],
+    superItems: JSON.parse(JSON.stringify(SUPER_BASE))
+  };
+
+  let pendingConfirmFn = null;
+  let activeCustodyId = '';
+  let homeTxExpanded = false;
+  const HOME_TX_LIMIT = 5;
+  let state = normalizeState(loadRawState());
+
+  function loadRawState() {
+    const keys = [STORAGE_KEY, 'controlfinanzas_clp_v10', 'controlfinanzas_clp_v9', 'controlfinanzas_clp_mach_v8', 'controlfinanzas_clp_mach_v7'];
+    for (const k of keys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+    }
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
+  function normalizeState(raw) {
+    const src = raw && typeof raw === 'object' ? raw : DEFAULT_STATE;
+    const txs = Array.isArray(src.txs) ? src.txs : [];
+    const debts = Array.isArray(src.debts) ? src.debts : [];
+    const custodyFunds = Array.isArray(src.custodyFunds) ? src.custodyFunds : [];
+    const superItems = Array.isArray(src.superItems) && src.superItems.length > 0
+      ? src.superItems
+      : JSON.parse(JSON.stringify(SUPER_BASE));
+
+    return {
+      cash: Math.max(0, Number(src.cash) || 0),
+      tcLimit: Math.max(0, Number(src.tcLimit) || 0),
+      txs: txs.map(t => ({
+        id: t.id || ('t' + Date.now() + Math.random()),
+        title: t.title || 'Movimiento',
+        amount: Math.max(0, Number(t.amount) || 0),
+        date: t.date || todayStr(),
+        type: t.type === 'ingreso' ? 'ingreso' : (t.type === 'gasto' ? 'gasto' : 'tc'),
+        paid: !!t.paid,
+        origin: t.origin || 'Sueldo / Remanente',
+        category: t.category || 'Otros',
+        note: t.note || ''
+      })),
+      custodyFunds: custodyFunds.map(c => {
+        const cid = c.id || ('c_' + Date.now() + Math.random());
+        const amt = Math.max(0, Number(c.amount) || 0);
+        const dt = c.date || todayStr();
+        const nt = c.note || '';
+        let entries = Array.isArray(c.entries)
+          ? c.entries.map(en => ({
+              id: en.id || ('e_' + Date.now() + Math.random()),
+              kind: en.kind === 'sub' ? 'sub' : 'add',
+              amount: Math.max(0, Number(en.amount) || 0),
+              date: en.date || dt,
+              note: en.note || ''
+            }))
+          : [];
+        if (entries.length === 0 && amt > 0) {
+          entries = [{ id: 'e_init_' + cid, kind: 'add', amount: amt, date: dt, note: nt || 'Saldo inicial' }];
+        }
+        const obj = {
+          id: cid,
+          name: c.name || 'Etiqueta',
+          owner: c.owner === 'own' ? 'own' : 'third',
+          amount: amt,
+          date: dt,
+          note: nt,
+          entries
+        };
+        recalcCustody(obj);
+        return obj;
+      }),
+      debts: debts.map(d => ({
+        id: d.id || ('d' + Date.now() + Math.random()),
+        title: d.title || 'Deuda',
+        amount: Math.max(0, Number(d.amount) || 0),
+        date: d.date || todayStr(),
+        paid: !!d.paid
+      })),
+      superItems: superItems.map(s => ({
+        id: s.id || ('s' + Date.now() + Math.random()),
+        name: s.name || 'Producto',
+        price: Math.max(0, Number(s.price) || 0),
+        checked: !!s.checked
+      }))
+    };
+  }
+
+  function recalcCustody(c) {
+    if (!c) return;
+    if (!Array.isArray(c.entries)) c.entries = [];
+    const total = c.entries.reduce((s, en) => s + (en.kind === 'sub' ? -Number(en.amount || 0) : Number(en.amount || 0)), 0);
+    c.amount = Math.max(0, total);
+    if (c.entries.length > 0) {
+      const sorted = [...c.entries].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      c.date = sorted[sorted.length - 1].date || c.date;
+    }
+  }
+
+  function saveState() {
+    sortAll();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function sortByDateAsc(arr) {
+    return arr.sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)));
+  }
+
+  function sortAll() {
+    sortByDateAsc(state.txs);
+    sortByDateAsc(state.debts);
+  }
+
+  const fmtCLP = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
+  const fmtMoney = fmtCLP;
+  const fmtDate = d => {
+    if (!d) return '';
+    const [y, m, day] = d.split('-');
+    return `${day}/${m}/${y}`;
+  };
+  const esc = str => String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const inRange = (d, from, to) => (!from || d >= from) && (!to || d <= to);
+
+  function getTotals() {
+    const origins = { 'Sueldo / Remanente': 0, 'Aguinaldo': 0, 'Ganancia 24/7': 0, 'Otros': 0 };
+    let totalIn = 0;
+    let totalOutPaid = 0;
+    let tcPending = 0;
+
+    state.txs.forEach(t => {
+      if (t.type === 'ingreso') {
+        totalIn += Number(t.amount) || 0;
+        const k = origins[t.origin] !== undefined ? t.origin : 'Otros';
+        origins[k] += Number(t.amount) || 0;
+      } else {
+        if (t.paid) totalOutPaid += Number(t.amount) || 0;
+        if (t.type === 'tc' && !t.paid) tcPending += Number(t.amount) || 0;
+      }
+    });
+
+    const txNeto = totalIn - totalOutPaid;
+    const accTotal = txNeto + (Number(state.cash) || 0);
+    const own247 = state.custodyFunds.filter(c => c.owner === 'own').reduce((s, c) => s + Number(c.amount || 0), 0);
+    const third247 = state.custodyFunds.filter(c => c.owner === 'third').reduce((s, c) => s + Number(c.amount || 0), 0);
+    const total247 = own247 + third247;
+    const liquidezReal = accTotal + own247;
+    const debtsPending = state.debts.filter(d => !d.paid).reduce((s, d) => s + Number(d.amount || 0), 0);
+    const tcLimit = Math.max(0, Number(state.tcLimit) || 0);
+    const tcAvail = Math.max(0, tcLimit - tcPending);
+
+    return { origins, totalIn, totalOutPaid, txNeto, accTotal, own247, third247, total247, liquidezReal, tcPending, tcLimit, tcAvail, debtsPending };
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window._toastT);
+    window._toastT = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open');
+  }
+
+  function closeAllModals() {
+    document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
+  }
+
+  function showConfirm(title, message, onConfirm, btnClass = 'btn-primary') {
+    document.getElementById('cf-title').textContent = title;
+    document.getElementById('cf-msg').textContent = message;
+    document.getElementById('cf-ok').className = 'btn ' + btnClass;
+    pendingConfirmFn = onConfirm;
+    openModal('modal-confirm');
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+  }
+
+  function renderAll() {
+    sortAll();
+    const T = getTotals();
+
+    document.getElementById('hero-real').textContent = fmtCLP(T.liquidezReal);
+    document.getElementById('hero-sub').textContent = `Mi Cuenta (${fmtCLP(T.accTotal)}) + Tu 24/7 (${fmtCLP(T.own247)})`;
+
+    document.getElementById('home-acc-total').textContent = fmtCLP(T.accTotal);
+    document.getElementById('home-tc-pending').textContent = fmtCLP(T.tcPending);
+    document.getElementById('home-247-total').textContent = fmtCLP(T.total247);
+    document.getElementById('home-debts').textContent = fmtCLP(T.debtsPending);
+    const bOwn = document.getElementById('banner-own-247');
+    if (bOwn) bOwn.textContent = fmtCLP(T.own247);
+    const bThird = document.getElementById('banner-third-247');
+    if (bThird) bThird.textContent = fmtCLP(T.third247);
+
+    document.getElementById('inv-total').textContent = fmtCLP(T.total247);
+    document.getElementById('inv-own').textContent = fmtCLP(T.own247);
+    document.getElementById('inv-third').textContent = fmtCLP(T.third247);
+
+    document.getElementById('acc-debit').textContent = fmtCLP(T.txNeto);
+    document.getElementById('acc-cash').textContent = fmtCLP(state.cash);
+    document.getElementById('orig-sueldo').textContent = fmtCLP(T.origins['Sueldo / Remanente']);
+    document.getElementById('orig-aguinaldo').textContent = fmtCLP(T.origins['Aguinaldo']);
+    document.getElementById('orig-247').textContent = fmtCLP(T.origins['Ganancia 24/7']);
+    document.getElementById('orig-otros').textContent = fmtCLP(T.origins['Otros']);
+    document.getElementById('acc-sum-in').textContent = fmtCLP(T.totalIn);
+    document.getElementById('acc-sum-out').textContent = '-' + fmtCLP(T.totalOutPaid);
+    document.getElementById('acc-sum-net').textContent = fmtCLP(T.txNeto);
+
+    document.getElementById('tc-limit').textContent = fmtCLP(T.tcLimit);
+    document.getElementById('tc-avail').textContent = fmtCLP(T.tcAvail);
+    document.getElementById('tc-used').textContent = fmtCLP(T.tcPending);
+    const tcPct = T.tcLimit > 0 ? Math.min(100, (T.tcPending / T.tcLimit) * 100) : 0;
+    document.getElementById('tc-prog').style.width = tcPct + '%';
+    document.getElementById('set-tc-limit').value = T.tcLimit;
+
+    renderCustodyCards();
+    renderHomeMovements();
+    renderTarjeta();
+    renderHistorial();
+    renderDebts();
+    renderSuper();
+  }
+
+  function renderHomeMovements() {
+    const el = document.getElementById('home-tx-list');
+    const moreWrap = document.getElementById('home-tx-more-wrap');
+    const moreBtn = document.getElementById('btn-home-tx-more');
+    if (!el) return;
+
+    const from = document.getElementById('home-f-from') ? document.getElementById('home-f-from').value : '';
+    const to = document.getElementById('home-f-to') ? document.getElementById('home-f-to').value : '';
+    const typeFilter = document.getElementById('home-f-type') ? document.getElementById('home-f-type').value : 'all';
+    const cat = document.getElementById('home-f-cat') ? document.getElementById('home-f-cat').value : 'all';
+    const sortDir = document.getElementById('home-f-sort') ? document.getElementById('home-f-sort').value : 'desc';
+
+    let items = state.txs.filter(t => {
+      if (!inRange(t.date, from, to)) return false;
+      if (typeFilter === 'ingreso' && t.type !== 'ingreso') return false;
+      if (typeFilter === 'gasto_all' && t.type !== 'tc' && t.type !== 'gasto') return false;
+      if (typeFilter === 'tc' && t.type !== 'tc') return false;
+      if (typeFilter === 'gasto' && t.type !== 'gasto') return false;
+      if (cat !== 'all') {
+        const txCat = t.type === 'ingreso' ? 'Ingreso' : (t.category || 'Otros');
+        if (txCat !== cat) return false;
+      }
+      return true;
+    });
+
+    items.sort((a, b) => {
+      const cmp = (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id));
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+
+    if (!items.length) {
+      el.innerHTML = '<div class="empty">Sin movimientos para los filtros seleccionados.</div>';
+      if (moreWrap) moreWrap.style.display = 'none';
+      return;
+    }
+
+    const visible = homeTxExpanded ? items : items.slice(0, HOME_TX_LIMIT);
+    el.innerHTML = visible.map(renderTxItem).join('');
+
+    if (moreWrap && moreBtn) {
+      if (items.length > HOME_TX_LIMIT) {
+        moreWrap.style.display = 'block';
+        moreBtn.textContent = homeTxExpanded
+          ? 'Mostrar menos'
+          : `Desplegar todos (${items.length})`;
+      } else {
+        moreWrap.style.display = 'none';
+      }
+    }
+  }
+
+  function renderCustodyCards() {
+    const html = state.custodyFunds.length
+      ? state.custodyFunds.map(c => {
+          const nEntries = Array.isArray(c.entries) ? c.entries.length : 0;
+          return `
+            <div class="tx-item" style="flex-direction:column; align-items:stretch; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <div class="tx-left">
+                  <div class="tx-icon">${c.owner === 'third' ? '3°' : '★'}</div>
+                  <div class="tx-info">
+                    <div class="tx-title">${esc(c.name)}</div>
+                    <div class="tx-meta">
+                      <span class="badge ${c.owner === 'third' ? 'badge-third' : 'badge-brand'}">${c.owner === 'third' ? 'Tercero' : 'Propio'}</span>
+                      <span>${fmtDate(c.date)}</span>
+                    </div>
+                    ${c.note ? `<div style="font-size:11px; color:var(--text-2); margin-top:2px;">${esc(c.note)}</div>` : ''}
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <div class="tx-amt maskable" style="color:${c.owner === 'third' ? '#3730A3' : 'var(--green)'};">${fmtMoney(c.amount)}</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; justify-content:space-between; align-items:center;">
+                <button type="button" class="btn btn-soft btn-sm" data-action="open-custody-entries" data-id="${c.id}">📋 Aportes (${nEntries})</button>
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="btn btn-soft btn-sm" data-action="open-transfer-modal" data-from="${c.id}" title="Mover">⇄</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-action="edit-custody" data-id="${c.id}" title="Editar etiqueta">✎</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-action="del-custody" data-id="${c.id}" title="Eliminar">✕</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('')
+      : '<div class="empty">Sin etiquetas aún. Toca <b>+ Guardar</b> para apartar dinero desde tu cuenta y asignarle una etiqueta.</div>';
+
+    const homeCust = document.getElementById('ui-custody-list');
+    if (homeCust) homeCust.innerHTML = html;
+    const invCust = document.getElementById('ui-inv-custody-list');
+    if (invCust) invCust.innerHTML = html;
+  }
+
+  function renderCustodyEntriesModal(cid) {
+    const c = state.custodyFunds.find(x => x.id === cid);
+    if (!c) return;
+    activeCustodyId = cid;
+    document.getElementById('ce-modal-title').textContent = `Aportes: ${c.name}`;
+    document.getElementById('ce-total').textContent = fmtMoney(c.amount);
+    const listEl = document.getElementById('ce-list');
+    const entries = Array.isArray(c.entries) ? [...c.entries].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
+    if (!entries.length) {
+      listEl.innerHTML = '<div class="empty">Sin aportes registrados. Toca <b>+ Aporte</b> para agregar uno.</div>';
+    } else {
+      listEl.innerHTML = entries.map(en => {
+        const isSub = en.kind === 'sub';
+        return `
+          <div class="tx-item ${isSub ? '' : 'paid'}">
+            <div class="tx-left">
+              <div class="tx-icon" style="${isSub ? 'background:var(--red-soft);color:var(--red);' : ''}">${isSub ? '−' : '+'}</div>
+              <div class="tx-info">
+                <div class="tx-title">${isSub ? 'Retiro' : 'Aporte'} · ${fmtDate(en.date)}</div>
+                ${en.note ? `<div style="font-size:11px; color:var(--text-2); margin-top:2px;">${esc(en.note)}</div>` : ''}
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amt maskable" style="color:${isSub ? 'var(--red)' : 'var(--green)'};">${isSub ? '-' : '+'}${fmtMoney(en.amount)}</div>
+              <div class="tx-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-action="edit-entry" data-cid="${c.id}" data-eid="${en.id}">✎</button>
+                <button type="button" class="btn btn-danger btn-sm" data-action="del-entry" data-cid="${c.id}" data-eid="${en.id}">✕</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    openModal('modal-custody-entries');
+  }
+
+  function renderTxItem(t) {
+    const isInc = t.type === 'ingreso';
+    const ico = isInc ? '↓' : (t.paid ? '✓' : '💳');
+    const badge = isInc
+      ? `<span class="badge badge-paid">${esc(t.origin || 'Ingreso')}</span>`
+      : (t.paid ? '<span class="badge badge-paid">Pagado</span>' : '<span class="badge badge-pending">Pendiente</span>');
+    const typeLabel = t.type === 'tc' ? 'TC MACH' : (isInc ? 'Ingreso' : esc(t.category || 'Gasto'));
+    return `
+      <div class="tx-item ${t.paid ? 'paid' : ''} ${isInc ? 'income' : ''}">
+        <div class="tx-left">
+          <div class="tx-icon">${ico}</div>
+          <div class="tx-info">
+            <div class="tx-title">${esc(t.title)}</div>
+            <div class="tx-meta">
+              <span>${fmtDate(t.date)}</span>
+              <span class="badge badge-brand">${typeLabel}</span>
+              ${badge}
+            </div>
+          </div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amt maskable ${isInc ? 'income' : ''}">${isInc ? '+' : '-'}${fmtCLP(t.amount)}</div>
+          <div class="tx-actions">
+            <button type="button" class="btn btn-ghost btn-sm" data-action="edit-tx" data-id="${t.id}">✎</button>
+            <button type="button" class="btn btn-danger btn-sm" data-action="del-tx" data-id="${t.id}">✕</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderTarjeta() {
+    const from = document.getElementById('tc-from').value;
+    const to = document.getElementById('tc-to').value;
+    const items = state.txs.filter(t => t.type === 'tc' && inRange(t.date, from, to));
+    const pending = items.filter(t => !t.paid);
+    const paid = items.filter(t => t.paid);
+    const sum = pending.reduce((s, t) => s + Number(t.amount), 0);
+    const paidSum = paid.reduce((s, t) => s + Number(t.amount), 0);
+    document.getElementById('tc-recon-count').textContent = `${pending.length} pendiente(s) de ${items.length}`;
+    document.getElementById('tc-recon-total').textContent = fmtCLP(sum);
+    document.getElementById('btn-pay-tc-range').disabled = pending.length === 0;
+
+    let paidBox = document.getElementById('tc-recon-paid-box');
+    if (!paidBox) {
+      const reconEl = document.getElementById('tc-recon-total');
+      const anchor = reconEl && reconEl.closest('.recon-bar');
+      if (anchor && anchor.parentNode) {
+        paidBox = document.createElement('div');
+        paidBox.id = 'tc-recon-paid-box';
+        paidBox.className = 'recon-line';
+        paidBox.style.background = 'var(--green-soft)';
+        paidBox.style.borderColor = '#A7F3D0';
+        anchor.parentNode.insertBefore(paidBox, anchor.nextSibling);
+      }
+    }
+    if (paidBox) {
+      paidBox.innerHTML = `<span style="color:#047857; font-weight:700;">Total pagado en rango (${paid.length})</span><span class="maskable" style="color:#047857; font-weight:800;">${fmtCLP(paidSum)}</span>`;
+    }
+
+    document.getElementById('tc-list').innerHTML = items.length ? items.map(renderTxItem).join('') : '<div class="empty">Sin movimientos de TC MACH en este rango.</div>';
+  }
+
+  function renderHistorial() {
+    const from = document.getElementById('hist-from').value;
+    const to = document.getElementById('hist-to').value;
+    const typeFilter = document.getElementById('hist-type').value;
+    const items = state.txs.filter(t => {
+      if (!inRange(t.date, from, to)) return false;
+      if (typeFilter === 'ingreso') return t.type === 'ingreso';
+      if (typeFilter === 'gasto_all') return t.type === 'tc' || t.type === 'gasto';
+      if (typeFilter === 'tc') return t.type === 'tc';
+      if (typeFilter === 'gasto') return t.type === 'gasto';
+      return true;
+    });
+    const totalSum = items.reduce((s, t) => s + Number(t.amount), 0);
+    document.getElementById('hist-summary').textContent = typeFilter === 'all'
+      ? `${items.length} movimiento(s)`
+      : `${items.length} movimiento(s) · Total: ${fmtCLP(totalSum)}`;
+    document.getElementById('hist-list').innerHTML = items.length ? items.map(renderTxItem).join('') : '<div class="empty">Sin movimientos en este rango.</div>';
+  }
+
+  function renderDebts() {
+    const list = document.getElementById('debt-list');
+    if (!state.debts.length) {
+      list.innerHTML = '<div class="empty">No tienes deudas registradas.</div>';
+      return;
+    }
+    list.innerHTML = state.debts.map(d => `
+      <div class="tx-item ${d.paid ? 'paid' : ''}">
+        <div class="tx-left">
+          <div class="tx-icon">${d.paid ? '✓' : '📋'}</div>
+          <div class="tx-info">
+            <div class="tx-title">${esc(d.title)}</div>
+            <div class="tx-meta">
+              <span>${fmtDate(d.date)}</span>
+              ${d.paid ? '<span class="badge badge-paid">Pagado</span>' : '<span class="badge badge-pending">Pendiente</span>'}
+            </div>
+          </div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amt maskable">${fmtCLP(d.amount)}</div>
+          <div class="tx-actions">
+            <button type="button" class="btn ${d.paid ? 'btn-ghost' : 'btn-green'} btn-sm" data-action="toggle-debt" data-id="${d.id}">${d.paid ? 'Deshacer' : 'Pagar'}</button>
+            <button type="button" class="btn btn-danger btn-sm" data-action="del-debt" data-id="${d.id}">✕</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderSuper() {
+    const total = state.superItems.filter(i => i.checked).reduce((s, i) => s + Number(i.price), 0);
+    const hasCb = total >= 100000;
+    document.getElementById('sup-total').textContent = fmtCLP(total);
+    document.getElementById('sup-net').textContent = fmtCLP(hasCb ? total - 10000 : total);
+    document.getElementById('sup-prog').style.width = Math.min(100, (total / 100000) * 100) + '%';
+    document.getElementById('sup-status').textContent = hasCb
+      ? 'Meta cumplida: se aplican -$10.000 de cashback MACHBANK.'
+      : `Te faltan ${fmtCLP(100000 - total)} para desbloquear el cashback de $10.000.`;
+
+    document.getElementById('sup-list').innerHTML = state.superItems.map(i => `
+      <div class="sup-row">
+        <input type="checkbox" class="sup-chk" data-action="toggle-sup" data-id="${i.id}" ${i.checked ? 'checked' : ''} />
+        <div style="flex:1; font-size:13px; ${i.checked ? 'font-weight:600;' : 'color:var(--muted); text-decoration:line-through;'}">${esc(i.name)}</div>
+        <input type="number" class="sup-price" data-action="price-sup" data-id="${i.id}" value="${i.price}" />
+        <button type="button" class="btn btn-danger btn-sm" style="padding:5px 8px;" data-action="del-sup" data-id="${i.id}">✕</button>
+      </div>`).join('');
+  }
+
+  function openTxForm(kind, tx = null) {
+    document.getElementById('modal-tx-choice').classList.remove('open');
+    const isInc = kind === 'ingreso';
+    document.getElementById('tx-mode').value = isInc ? 'ingreso' : 'gasto';
+    document.getElementById('tx-id').value = tx ? tx.id : '';
+    document.getElementById('tx-modal-title').textContent = tx
+      ? (isInc ? 'Editar Ingreso' : 'Editar Gasto')
+      : (isInc ? 'Nuevo Ingreso de dinero' : 'Nuevo Gasto');
+    document.getElementById('tx-title').value = tx ? tx.title : '';
+    document.getElementById('tx-amount').value = tx ? tx.amount : '';
+    document.getElementById('tx-date').value = tx ? tx.date : todayStr();
+    document.getElementById('tx-origin-wrap').style.display = isInc ? 'block' : 'none';
+    document.getElementById('tx-expense-wrap').style.display = isInc ? 'none' : 'block';
+    if (isInc) {
+      document.getElementById('tx-origin').value = tx ? (tx.origin || 'Sueldo / Remanente') : 'Sueldo / Remanente';
+    } else {
+      document.getElementById('tx-type').value = tx ? tx.type : 'tc';
+      document.getElementById('tx-paid').value = tx ? String(!!tx.paid) : 'false';
+      document.getElementById('tx-cat').value = tx ? (tx.category || 'Otros') : 'Otros';
+    }
+    openModal('modal-tx');
+  }
+
+  function openWifeModal(mode, id = '') {
+    document.getElementById('wife-mode').value = mode;
+    document.getElementById('wife-edit-id').value = id;
+    const sel = document.getElementById('wife-select');
+    const selWrap = document.getElementById('wife-select-wrap');
+    const newWrap = document.getElementById('wife-new-wrap');
+    const hint = document.getElementById('wife-account-hint');
+    const T = getTotals();
+
+    hint.style.display = mode === 'add' ? 'block' : 'none';
+    if (mode === 'add') {
+      document.getElementById('wife-avail').textContent = fmtCLP(T.txNeto);
+    }
+
+    sel.innerHTML = state.custodyFunds.map(c => `<option value="${c.id}">${esc(c.name)} (${fmtCLP(c.amount)})</option>`).join('') +
+      (mode === 'add' ? '<option value="__new__">+ Crear nueva etiqueta...</option>' : '');
+
+    if (mode === 'edit') {
+      const c = state.custodyFunds.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('wife-modal-title').textContent = `Editar: ${c.name}`;
+      selWrap.style.display = 'none';
+      newWrap.style.display = 'block';
+      document.getElementById('wife-new-name').value = c.name;
+      document.getElementById('wife-new-owner').value = c.owner;
+      document.getElementById('wife-amount-label').textContent = 'Monto actual (CLP)';
+      document.getElementById('wife-amount').value = c.amount;
+      document.getElementById('wife-date').value = c.date || todayStr();
+      document.getElementById('wife-note').value = c.note || '';
+    } else {
+      document.getElementById('wife-modal-title').textContent = mode === 'add' ? 'Guardar en 24/7' : 'Retirar de 24/7';
+      selWrap.style.display = 'block';
+      const showNew = state.custodyFunds.length === 0;
+      if (showNew) sel.value = '__new__';
+      newWrap.style.display = showNew ? 'block' : 'none';
+      document.getElementById('wife-new-name').value = '';
+      document.getElementById('wife-amount-label').textContent = 'Monto (CLP)';
+      document.getElementById('wife-amount').value = '';
+      document.getElementById('wife-date').value = todayStr();
+      document.getElementById('wife-note').value = '';
+    }
+    openModal('modal-wife');
+  }
+
+  function openTransferModal(fromId) {
+    if (!state.custodyFunds.length) return;
+    const fromSel = document.getElementById('tr-from');
+    const toSel = document.getElementById('tr-to');
+    fromSel.innerHTML = state.custodyFunds.map(c => `<option value="${c.id}">${esc(c.name)} (${fmtCLP(c.amount)})</option>`).join('');
+    toSel.innerHTML = state.custodyFunds.map(c => `<option value="${c.id}">${esc(c.name)} (${fmtCLP(c.amount)})</option>`).join('') +
+      '<option value="__new__">+ Crear nueva etiqueta...</option>';
+    if (fromId) fromSel.value = fromId;
+    document.getElementById('tr-new-wrap').style.display = 'none';
+    document.getElementById('tr-amount').value = '';
+    document.getElementById('tr-date').value = todayStr();
+    openModal('modal-transfer');
+  }
+
+  /* Eventos globales de clic */
+  document.addEventListener('click', e => {
+    const navBtn = e.target.closest('.nav-btn');
+    if (navBtn) {
+      switchTab(navBtn.dataset.tab);
+      return;
+    }
+
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const act = el.dataset.action;
+
+    if (act === 'toggle-mask') {
+      document.body.classList.toggle('masked');
+      document.getElementById('btn-mask').textContent = document.body.classList.contains('masked') ? '👁 Mostrar' : '👁 Ocultar';
+    } else if (act === 'toggle-home-filter') {
+      const panel = document.getElementById('home-filter-panel');
+      if (panel) panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    } else if (act === 'clear-home-filter') {
+      document.getElementById('home-f-from').value = '';
+      document.getElementById('home-f-to').value = '';
+      if (document.getElementById('home-f-type')) document.getElementById('home-f-type').value = 'all';
+      document.getElementById('home-f-cat').value = 'all';
+      document.getElementById('home-f-sort').value = 'desc';
+      homeTxExpanded = false;
+      renderHomeMovements();
+    } else if (act === 'toggle-home-tx-expand') {
+      homeTxExpanded = !homeTxExpanded;
+      renderHomeMovements();
+    } else if (act === 'go-tab') {
+      switchTab(el.dataset.tab);
+    } else if (act === 'close-modal') {
+      closeAllModals();
+    } else if (act === 'open-acc-modal') {
+      openModal('modal-acc');
+    } else if (act === 'edit-cash') {
+      document.getElementById('cash-input').value = state.cash;
+      openModal('modal-cash');
+    } else if (act === 'open-tx-choice') {
+      openModal('modal-tx-choice');
+    } else if (act === 'open-tx-form') {
+      openTxForm(el.dataset.kind || 'gasto');
+    } else if (act === 'edit-tx') {
+      const tx = state.txs.find(x => x.id === el.dataset.id);
+      if (tx) openTxForm(tx.type === 'ingreso' ? 'ingreso' : 'gasto', tx);
+    } else if (act === 'del-tx') {
+      const id = el.dataset.id;
+      showConfirm('Eliminar movimiento', '¿Quieres eliminar este movimiento?', () => {
+        state.txs = state.txs.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        showToast('Movimiento eliminado');
+      }, 'btn-danger');
+    } else if (act === 'open-wife-modal') {
+      openWifeModal(el.dataset.mode || 'add');
+    } else if (act === 'edit-custody') {
+      openWifeModal('edit', el.dataset.id);
+    } else if (act === 'del-custody') {
+      const id = el.dataset.id;
+      const c = state.custodyFunds.find(x => x.id === id);
+      if (!c) return;
+      showConfirm('Eliminar etiqueta', `¿Eliminar "${c.name}" y todos sus aportes?`, () => {
+        state.custodyFunds = state.custodyFunds.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        showToast('Etiqueta eliminada');
+      }, 'btn-danger');
+    } else if (act === 'open-transfer-modal') {
+      openTransferModal(el.dataset.from);
+    } else if (act === 'open-custody-entries') {
+      renderCustodyEntriesModal(el.dataset.id);
+    } else if (act === 'close-custody-entries') {
+      document.getElementById('modal-custody-entries').classList.remove('open');
+    } else if (act === 'close-entry-edit') {
+      document.getElementById('modal-entry-edit').classList.remove('open');
+    } else if (act === 'ce-new-entry') {
+      document.getElementById('ee-modal-title').textContent = 'Nuevo aporte';
+      document.getElementById('ee-custody-id').value = activeCustodyId;
+      document.getElementById('ee-entry-id').value = '';
+      document.getElementById('ee-kind').value = 'add';
+      document.getElementById('ee-amount').value = '';
+      document.getElementById('ee-date').value = todayStr();
+      document.getElementById('ee-note').value = '';
+      openModal('modal-entry-edit');
+    } else if (act === 'edit-entry') {
+      const c = state.custodyFunds.find(x => x.id === el.dataset.cid);
+      const en = c && Array.isArray(c.entries) ? c.entries.find(y => y.id === el.dataset.eid) : null;
+      if (!en) return;
+      document.getElementById('ee-modal-title').textContent = 'Editar aporte';
+      document.getElementById('ee-custody-id').value = c.id;
+      document.getElementById('ee-entry-id').value = en.id;
+      document.getElementById('ee-kind').value = en.kind === 'sub' ? 'sub' : 'add';
+      document.getElementById('ee-amount').value = en.amount;
+      document.getElementById('ee-date').value = en.date || todayStr();
+      document.getElementById('ee-note').value = en.note || '';
+      openModal('modal-entry-edit');
+    } else if (act === 'del-entry') {
+      const cid = el.dataset.cid;
+      const eid = el.dataset.eid;
+      const c = state.custodyFunds.find(x => x.id === cid);
+      const en = c && Array.isArray(c.entries) ? c.entries.find(y => y.id === eid) : null;
+      if (!en) return;
+      showConfirm('Eliminar aporte', `¿Eliminar este ${en.kind === 'sub' ? 'retiro' : 'aporte'} de ${fmtCLP(en.amount)} (${fmtDate(en.date)})?`, () => {
+        c.entries = c.entries.filter(y => y.id !== eid);
+        recalcCustody(c);
+        saveState();
+        renderAll();
+        renderCustodyEntriesModal(cid);
+        showToast('Aporte eliminado');
+      }, 'btn-danger');
+    } else if (act === 'set-tc-range') {
+      document.getElementById('tc-from').value = el.dataset.from;
+      document.getElementById('tc-to').value = el.dataset.to;
+      renderTarjeta();
+    } else if (act === 'clear-tc-range') {
+      document.getElementById('tc-from').value = '';
+      document.getElementById('tc-to').value = '';
+      renderTarjeta();
+    } else if (act === 'clear-hist-range') {
+      document.getElementById('hist-from').value = '';
+      document.getElementById('hist-to').value = '';
+      document.getElementById('hist-type').value = 'all';
+      renderHistorial();
+    } else if (act === 'pay-range') {
+      const from = document.getElementById('tc-from').value;
+      const to = document.getElementById('tc-to').value;
+      const pending = state.txs.filter(t => t.type === 'tc' && !t.paid && inRange(t.date, from, to));
+      if (!pending.length) return;
+      const sum = pending.reduce((s, t) => s + Number(t.amount), 0);
+      showConfirm('Conciliar rango MACHBANK', `¿Marcar como pagados los ${pending.length} movimientos pendientes por ${fmtCLP(sum)}?`, () => {
+        pending.forEach(t => { t.paid = true; });
+        saveState();
+        renderAll();
+        showToast(`${pending.length} movimientos pagados`);
+      }, 'btn-green');
+    } else if (act === 'open-debt-modal') {
+      document.getElementById('debt-title').value = '';
+      document.getElementById('debt-amount').value = '';
+      document.getElementById('debt-date').value = todayStr();
+      openModal('modal-debt');
+    } else if (act === 'toggle-debt') {
+      const d = state.debts.find(x => x.id === el.dataset.id);
+      if (d) { d.paid = !d.paid; saveState(); renderAll(); showToast(d.paid ? 'Deuda pagada' : 'Deuda reabierta'); }
+    } else if (act === 'del-debt') {
+      const id = el.dataset.id;
+      showConfirm('Eliminar deuda', '¿Quieres borrar esta deuda?', () => {
+        state.debts = state.debts.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        showToast('Deuda eliminada');
+      }, 'btn-danger');
+    } else if (act === 'open-sup-modal') {
+      document.getElementById('sup-name').value = '';
+      document.getElementById('sup-price-input').value = '';
+      openModal('modal-super');
+    } else if (act === 'restore-super-base') {
+      state.superItems = JSON.parse(JSON.stringify(SUPER_BASE));
+      saveState();
+      renderSuper();
+      showToast('Lista base restaurada');
+    } else if (act === 'del-sup') {
+      state.superItems = state.superItems.filter(x => x.id !== el.dataset.id);
+      saveState();
+      renderSuper();
+      showToast('Producto quitado');
+    } else if (act === 'register-super-tc') {
+      const total = state.superItems.filter(i => i.checked).reduce((s, i) => s + Number(i.price), 0);
+      if (total <= 0) { showToast('Marca al menos un producto'); return; }
+      openTxForm('gasto');
+      document.getElementById('tx-title').value = total >= 100000 ? 'Supermercado (Cashback -$10.000)' : 'Supermercado';
+      document.getElementById('tx-amount').value = total;
+      document.getElementById('tx-cat').value = 'Supermercado';
+    } else if (act === 'export-json') {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ControlFinanzas_CLP_${todayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo descargado');
+    } else if (act === 'trigger-import') {
+      document.getElementById('import-file').click();
+    } else if (act === 'reset-data') {
+      showConfirm('Restaurar datos', '¿Quieres dejar todos tus movimientos y cuentas en $0 (solo con la lista base de súper)?', () => {
+        state = normalizeState(DEFAULT_STATE);
+        saveState();
+        renderAll();
+        showToast('Datos dejados en $0');
+      }, 'btn-danger');
+    }
+  });
+
+  document.getElementById('cf-ok').addEventListener('click', () => {
+    const fn = pendingConfirmFn;
+    pendingConfirmFn = null;
+    document.getElementById('modal-confirm').classList.remove('open');
+    if (typeof fn === 'function') fn();
+  });
+
+  /* Cambios en selects / inputs */
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'tc-from' || t.id === 'tc-to') renderTarjeta();
+    else if (t.id === 'home-f-from' || t.id === 'home-f-to' || t.id === 'home-f-type' || t.id === 'home-f-cat' || t.id === 'home-f-sort') {
+      homeTxExpanded = false;
+      renderHomeMovements();
+    }
+    else if (t.id === 'hist-from' || t.id === 'hist-to' || t.id === 'hist-type') renderHistorial();
+    else if (t.id === 'wife-select') document.getElementById('wife-new-wrap').style.display = t.value === '__new__' ? 'block' : 'none';
+    else if (t.id === 'tr-to') document.getElementById('tr-new-wrap').style.display = t.value === '__new__' ? 'block' : 'none';
+    else if (t.dataset.action === 'toggle-sup') {
+      const it = state.superItems.find(x => x.id === t.dataset.id);
+      if (it) { it.checked = t.checked; saveState(); renderSuper(); }
+    } else if (t.dataset.action === 'price-sup') {
+      const it = state.superItems.find(x => x.id === t.dataset.id);
+      if (it) { it.price = Math.max(0, Number(t.value) || 0); saveState(); renderSuper(); }
+    }
+  });
+
+  /* Envíos de formularios */
+  document.getElementById('form-tx').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('tx-id').value;
+    const isInc = document.getElementById('tx-mode').value === 'ingreso';
+    const obj = {
+      id: id || ('t' + Date.now()),
+      title: document.getElementById('tx-title').value.trim(),
+      amount: Math.max(1, Number(document.getElementById('tx-amount').value) || 0),
+      date: document.getElementById('tx-date').value || todayStr(),
+      type: isInc ? 'ingreso' : document.getElementById('tx-type').value,
+      paid: isInc ? true : document.getElementById('tx-paid').value === 'true',
+      origin: isInc ? document.getElementById('tx-origin').value : 'Otros',
+      category: isInc ? 'Ingreso' : document.getElementById('tx-cat').value
+    };
+    if (id) {
+      const idx = state.txs.findIndex(x => x.id === id);
+      if (idx >= 0) state.txs[idx] = obj;
+    } else {
+      state.txs.push(obj);
+    }
+    saveState();
+    closeAllModals();
+    renderAll();
+    showToast(id ? 'Movimiento actualizado' : 'Movimiento guardado');
+  });
+
+  document.getElementById('form-cash').addEventListener('submit', e => {
+    e.preventDefault();
+    state.cash = Math.max(0, Number(document.getElementById('cash-input').value) || 0);
+    saveState();
+    document.getElementById('modal-cash').classList.remove('open');
+    renderAll();
+    showToast('Efectivo actualizado');
+  });
+
+  document.getElementById('form-wife').addEventListener('submit', e => {
+    e.preventDefault();
+    const mode = document.getElementById('wife-mode').value;
+    const amt = Math.max(0, Number(document.getElementById('wife-amount').value) || 0);
+    const date = document.getElementById('wife-date').value || todayStr();
+    const note = document.getElementById('wife-note').value.trim();
+
+    if (mode === 'edit') {
+      const c = state.custodyFunds.find(x => x.id === document.getElementById('wife-edit-id').value);
+      if (!c) return;
+      const prevAmt = Number(c.amount || 0);
+      c.name = document.getElementById('wife-new-name').value.trim() || c.name;
+      c.owner = document.getElementById('wife-new-owner').value;
+      if (!Array.isArray(c.entries)) c.entries = [];
+      if (amt !== prevAmt) {
+        const diff = amt - prevAmt;
+        c.entries.push({ id: 'e_' + Date.now(), kind: diff >= 0 ? 'add' : 'sub', amount: Math.abs(diff), date, note: note || 'Ajuste manual' });
+      }
+      recalcCustody(c);
+      c.date = date;
+      c.note = note;
+      saveState();
+      closeAllModals();
+      renderAll();
+      showToast('Etiqueta actualizada');
+      return;
+    }
+
+    if (amt <= 0) { showToast('Ingresa un monto mayor a 0'); return; }
+    const selVal = document.getElementById('wife-select').value;
+
+    if (mode === 'add') {
+      const T = getTotals();
+      if (amt > T.txNeto) { showToast('Supera tu saldo en Débito / Cta'); return; }
+      let target;
+      if (selVal === '__new__' || state.custodyFunds.length === 0) {
+        const name = document.getElementById('wife-new-name').value.trim();
+        if (!name) { showToast('Escribe un nombre para la etiqueta'); return; }
+        target = { id: 'c_' + Date.now(), name, owner: document.getElementById('wife-new-owner').value, amount: 0, date, note, entries: [] };
+        state.custodyFunds.push(target);
+      } else {
+        target = state.custodyFunds.find(x => x.id === selVal);
+      }
+      if (!target) return;
+      target.entries.push({ id: 'e_' + Date.now(), kind: 'add', amount: amt, date, note: note || 'Ahorro desde Mi Cuenta' });
+      recalcCustody(target);
+      if (note) target.note = note;
+      state.txs.push({
+        id: 't' + Date.now(),
+        title: `Ahorro 24/7 (${target.name})`,
+        category: 'Otros',
+        note: note || 'Apartado desde Mi Cuenta a Futuro 24/7',
+        amount: amt,
+        date,
+        type: 'gasto',
+        paid: true
+      });
+      showToast(`Guardado ${fmtCLP(amt)} en ${target.name}`);
+    } else {
+      const target = state.custodyFunds.find(x => x.id === selVal);
+      if (!target) return;
+      if (amt > target.amount) { showToast('Supera lo guardado en esa etiqueta'); return; }
+      target.entries.push({ id: 'e_' + Date.now(), kind: 'sub', amount: amt, date, note });
+      recalcCustody(target);
+      showToast(`Retirado ${fmtCLP(amt)} de ${target.name}`);
+    }
+    saveState();
+    closeAllModals();
+    renderAll();
+  });
+
+  document.getElementById('form-entry-edit').addEventListener('submit', e => {
+    e.preventDefault();
+    const cid = document.getElementById('ee-custody-id').value;
+    const eid = document.getElementById('ee-entry-id').value;
+    const c = state.custodyFunds.find(x => x.id === cid);
+    if (!c) return;
+    if (!Array.isArray(c.entries)) c.entries = [];
+    const kind = document.getElementById('ee-kind').value === 'sub' ? 'sub' : 'add';
+    const amount = Math.max(1, Number(document.getElementById('ee-amount').value) || 0);
+    const date = document.getElementById('ee-date').value || todayStr();
+    const note = document.getElementById('ee-note').value.trim();
+
+    if (eid) {
+      const en = c.entries.find(y => y.id === eid);
+      if (en) { en.kind = kind; en.amount = amount; en.date = date; en.note = note; }
+      showToast('Aporte actualizado');
+    } else {
+      c.entries.push({ id: 'e_' + Date.now(), kind, amount, date, note });
+      showToast('Aporte agregado');
+    }
+    recalcCustody(c);
+    saveState();
+    document.getElementById('modal-entry-edit').classList.remove('open');
+    renderAll();
+    renderCustodyEntriesModal(cid);
+  });
+
+  document.getElementById('form-transfer').addEventListener('submit', e => {
+    e.preventDefault();
+    const fromId = document.getElementById('tr-from').value;
+    const toId = document.getElementById('tr-to').value;
+    const amt = Math.max(0, Number(document.getElementById('tr-amount').value) || 0);
+    const date = document.getElementById('tr-date').value || todayStr();
+
+    if (amt <= 0) { showToast('Ingresa un monto mayor a 0'); return; }
+    if (fromId === toId) { showToast('Origen y destino deben ser distintos'); return; }
+    const fromObj = state.custodyFunds.find(x => x.id === fromId);
+    if (!fromObj || amt > fromObj.amount) { showToast('Supera el saldo de origen'); return; }
+
+    if (toId === '__new__') {
+      const name = document.getElementById('tr-new-name').value.trim();
+      if (!name) { showToast('Escribe un nombre para la nueva etiqueta'); return; }
+      fromObj.entries.push({ id: 'e_out_' + Date.now(), kind: 'sub', amount: amt, date, note: `Traspaso a ${name}` });
+      recalcCustody(fromObj);
+      state.custodyFunds.push({
+        id: 'c_' + Date.now(), name, owner: document.getElementById('tr-new-owner').value, amount: amt, date, note: '',
+        entries: [{ id: 'e_in_' + Date.now(), kind: 'add', amount: amt, date, note: `Traspaso desde ${fromObj.name}` }]
+      });
+      showToast(`Movido ${fmtCLP(amt)} a ${name}`);
+    } else {
+      const toObj = state.custodyFunds.find(x => x.id === toId);
+      if (toObj) {
+        fromObj.entries.push({ id: 'e_out_' + Date.now(), kind: 'sub', amount: amt, date, note: `Traspaso a ${toObj.name}` });
+        toObj.entries.push({ id: 'e_in_' + Date.now(), kind: 'add', amount: amt, date, note: `Traspaso desde ${fromObj.name}` });
+        recalcCustody(fromObj);
+        recalcCustody(toObj);
+        showToast(`Movido ${fmtCLP(amt)} a ${toObj.name}`);
+      }
+    }
+    saveState();
+    document.getElementById('modal-transfer').classList.remove('open');
+    renderAll();
+  });
+
+  document.getElementById('form-debt').addEventListener('submit', e => {
+    e.preventDefault();
+    state.debts.push({
+      id: 'd' + Date.now(),
+      title: document.getElementById('debt-title').value.trim(),
+      amount: Math.max(1, Number(document.getElementById('debt-amount').value) || 0),
+      date: document.getElementById('debt-date').value || todayStr(),
+      paid: false
+    });
+    saveState();
+    closeAllModals();
+    renderAll();
+    showToast('Deuda agregada');
+  });
+
+  document.getElementById('form-super').addEventListener('submit', e => {
+    e.preventDefault();
+    state.superItems.push({
+      id: 's' + Date.now(),
+      name: document.getElementById('sup-name').value.trim(),
+      price: Math.max(1, Number(document.getElementById('sup-price-input').value) || 0),
+      checked: true
+    });
+    saveState();
+    closeAllModals();
+    renderSuper();
+    showToast('Producto agregado');
+  });
+
+  document.getElementById('form-tc-limit').addEventListener('submit', e => {
+    e.preventDefault();
+    state.tcLimit = Math.max(0, Number(document.getElementById('set-tc-limit').value) || 0);
+    saveState();
+    renderAll();
+    showToast('Cupo TC MACH actualizado');
+  });
+
+  document.getElementById('import-file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (parsed && typeof parsed === 'object') {
+          state = normalizeState(parsed);
+          saveState();
+          renderAll();
+          showToast('Respaldo importado');
+        } else {
+          showToast('Archivo inválido');
+        }
+      } catch (err) {
+        showToast('Error al leer el archivo');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  renderAll();
+
+  /* Sincronización del slide superior en Inicio */
+  const homeSlider = document.getElementById('home-slider');
+  const homeDots = document.querySelectorAll('#home-slider-dots .slider-dot');
+  if (homeSlider && homeDots.length) {
+    homeSlider.addEventListener('scroll', () => {
+      const idx = Math.round(homeSlider.scrollLeft / Math.max(1, homeSlider.clientWidth));
+      homeDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    });
+    homeDots.forEach(d => {
+      d.addEventListener('click', () => {
+        const idx = Number(d.dataset.slide) || 0;
+        homeSlider.scrollTo({ left: idx * homeSlider.clientWidth, behavior: 'smooth' });
+      });
+    });
+  }
+});
+</script>
+</body>
+</html>
