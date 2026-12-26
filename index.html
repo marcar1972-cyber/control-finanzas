@@ -575,9 +575,64 @@
     <div class="card">
       <div class="card-title">
         <span>Movimientos de la Cuenta</span>
-        <button type="button" class="btn btn-soft btn-sm" data-action="go-tab" data-tab="historial">Ver todos</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-soft btn-sm" id="btn-toggle-home-filter" data-action="toggle-home-filter">Filtrar</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="go-tab" data-tab="historial">Ver todos</button>
+        </div>
       </div>
+
+      <div id="home-filter-panel" class="filter-box" style="display:none; margin-bottom:10px;">
+        <div class="grid-2">
+          <div>
+            <label for="home-f-from">Fecha desde</label>
+            <input type="date" id="home-f-from" />
+          </div>
+          <div>
+            <label for="home-f-to">Fecha hasta</label>
+            <input type="date" id="home-f-to" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:8px; margin-bottom:0;">
+          <label for="home-f-type">Tipo de movimiento</label>
+          <select id="home-f-type">
+            <option value="all">Todos (Ingresos y Gastos)</option>
+            <option value="ingreso">Solo Ingresos</option>
+            <option value="gasto_all">Todos los Gastos (TC + Otros)</option>
+            <option value="tc">Solo Gastos TC MACH</option>
+            <option value="gasto">Solo Otros Gastos</option>
+          </select>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label for="home-f-cat">Categoría</label>
+            <select id="home-f-cat">
+              <option value="all">Todas</option>
+              <option value="Ingreso">Ingreso</option>
+              <option value="Supermercado">Supermercado</option>
+              <option value="Cuentas / Hogar">Cuentas / Hogar</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Salud / Farmacia">Salud / Farmacia</option>
+              <option value="Alimentación">Alimentación</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div>
+            <label for="home-f-sort">Orden de fecha</label>
+            <select id="home-f-sort">
+              <option value="desc">Más reciente primero</option>
+              <option value="asc">Más antigua primero</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" data-action="clear-home-filter">Limpiar filtro</button>
+        </div>
+      </div>
+
       <div class="item-list" id="home-tx-list"></div>
+      <div id="home-tx-more-wrap" style="margin-top:10px; display:none;">
+        <button type="button" class="btn btn-ghost btn-sm btn-block" id="btn-home-tx-more" data-action="toggle-home-tx-expand">Desplegar todos</button>
+      </div>
     </div>
   </section>
 
@@ -1240,6 +1295,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let pendingConfirmFn = null;
   let activeCustodyId = '';
+  let homeTxExpanded = false;
+  const HOME_TX_LIMIT = 5;
   let state = normalizeState(loadRawState());
 
   function loadRawState() {
@@ -1466,11 +1523,53 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderHomeMovements() {
     const el = document.getElementById('home-tx-list');
+    const moreWrap = document.getElementById('home-tx-more-wrap');
+    const moreBtn = document.getElementById('btn-home-tx-more');
     if (!el) return;
-    const recent = [...state.txs].reverse();
-    el.innerHTML = recent.length
-      ? recent.map(renderTxItem).join('')
-      : '<div class="empty">Sin movimientos aún. Toca el botón <b>+</b> para registrar ingresos o gastos de TC.</div>';
+
+    const from = document.getElementById('home-f-from') ? document.getElementById('home-f-from').value : '';
+    const to = document.getElementById('home-f-to') ? document.getElementById('home-f-to').value : '';
+    const typeFilter = document.getElementById('home-f-type') ? document.getElementById('home-f-type').value : 'all';
+    const cat = document.getElementById('home-f-cat') ? document.getElementById('home-f-cat').value : 'all';
+    const sortDir = document.getElementById('home-f-sort') ? document.getElementById('home-f-sort').value : 'desc';
+
+    let items = state.txs.filter(t => {
+      if (!inRange(t.date, from, to)) return false;
+      if (typeFilter === 'ingreso' && t.type !== 'ingreso') return false;
+      if (typeFilter === 'gasto_all' && t.type !== 'tc' && t.type !== 'gasto') return false;
+      if (typeFilter === 'tc' && t.type !== 'tc') return false;
+      if (typeFilter === 'gasto' && t.type !== 'gasto') return false;
+      if (cat !== 'all') {
+        const txCat = t.type === 'ingreso' ? 'Ingreso' : (t.category || 'Otros');
+        if (txCat !== cat) return false;
+      }
+      return true;
+    });
+
+    items.sort((a, b) => {
+      const cmp = (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id));
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+
+    if (!items.length) {
+      el.innerHTML = '<div class="empty">Sin movimientos para los filtros seleccionados.</div>';
+      if (moreWrap) moreWrap.style.display = 'none';
+      return;
+    }
+
+    const visible = homeTxExpanded ? items : items.slice(0, HOME_TX_LIMIT);
+    el.innerHTML = visible.map(renderTxItem).join('');
+
+    if (moreWrap && moreBtn) {
+      if (items.length > HOME_TX_LIMIT) {
+        moreWrap.style.display = 'block';
+        moreBtn.textContent = homeTxExpanded
+          ? 'Mostrar menos'
+          : `Desplegar todos (${items.length})`;
+      } else {
+        moreWrap.style.display = 'none';
+      }
+    }
   }
 
   function renderCustodyCards() {
@@ -1772,6 +1871,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (act === 'toggle-mask') {
       document.body.classList.toggle('masked');
       document.getElementById('btn-mask').textContent = document.body.classList.contains('masked') ? '👁 Mostrar' : '👁 Ocultar';
+    } else if (act === 'toggle-home-filter') {
+      const panel = document.getElementById('home-filter-panel');
+      if (panel) panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    } else if (act === 'clear-home-filter') {
+      document.getElementById('home-f-from').value = '';
+      document.getElementById('home-f-to').value = '';
+      if (document.getElementById('home-f-type')) document.getElementById('home-f-type').value = 'all';
+      document.getElementById('home-f-cat').value = 'all';
+      document.getElementById('home-f-sort').value = 'desc';
+      homeTxExpanded = false;
+      renderHomeMovements();
+    } else if (act === 'toggle-home-tx-expand') {
+      homeTxExpanded = !homeTxExpanded;
+      renderHomeMovements();
     } else if (act === 'go-tab') {
       switchTab(el.dataset.tab);
     } else if (act === 'close-modal') {
@@ -1949,6 +2062,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.id === 'tc-from' || t.id === 'tc-to') renderTarjeta();
+    else if (t.id === 'home-f-from' || t.id === 'home-f-to' || t.id === 'home-f-type' || t.id === 'home-f-cat' || t.id === 'home-f-sort') {
+      homeTxExpanded = false;
+      renderHomeMovements();
+    }
     else if (t.id === 'hist-from' || t.id === 'hist-to' || t.id === 'hist-type') renderHistorial();
     else if (t.id === 'wife-select') document.getElementById('wife-new-wrap').style.display = t.value === '__new__' ? 'block' : 'none';
     else if (t.id === 'tr-to') document.getElementById('tr-new-wrap').style.display = t.value === '__new__' ? 'block' : 'none';
